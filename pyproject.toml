@@ -1,0 +1,40 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "iphone-voicemail-export"
+version = "0.1.0"
+description = "Export, verify and index voicemail from a local iPhone backup"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "NCSA"
+license-files = ["LICENSE"]
+authors = [{ name = "David Hyde" }]
+dependencies = [
+    "iphone-backup-decrypt==0.12.0",
+    "pycryptodome>=3.23,<5",
+    "imageio-ffmpeg>=0.6,<1",
+]
+
+[project.scripts]
+iphone-voicemail-export = "iphone_voicemail_export.cli:main"
+
+[project.urls]
+Repository = "https://github.com/DABH/iphone-voicemail-export"
+
+[tool.hatch.build.targets.wheel]
+packages = ["iphone_voicemail_export"]
+exclude = ["**/__pycache__/**", "**/*.pyc"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/iphone_voicemail_export/*.py",
+    "/README.md",
+    "/LICENSE",
+    "/AGENTS.md",
+    "/pyproject.toml",
+    "/requirements.txt",
+    "/audit.py",
+    "/export_voicemail.py",
+]

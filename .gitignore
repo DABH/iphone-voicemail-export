@@ -4,3 +4,11 @@
 !requirements.txt
 !export_voicemail.py
 !audit.py
+!LICENSE
+!pyproject.toml
+!AGENTS.md
+!iphone_voicemail_export/
+!iphone_voicemail_export/*.py
+!.github/
+!.github/workflows/
+!.github/workflows/check.yml

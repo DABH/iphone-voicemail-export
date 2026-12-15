@@ -1,2 +1,1 @@
-iphone-backup-decrypt==0.12.0
-pycryptodome==4.8.0
+.

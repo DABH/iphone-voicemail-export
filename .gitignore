@@ -10,5 +10,6 @@
 !iphone_voicemail_export/
 !iphone_voicemail_export/*.py
 !.github/
+!.github/check_export.py
 !.github/workflows/
 !.github/workflows/check.yml

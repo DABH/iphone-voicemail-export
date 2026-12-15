@@ -138,18 +138,21 @@ it can contain phone numbers, message audio, transcripts and databases.
   Use hashes to identify copies: row IDs are local to each database.
 - **Additional/** and **additional.csv**: other candidates such as voicemail
   attachments or unmatched audio. These aren't necessarily new inbox messages.
+  An original recording with no matching database row triggers **Review needed**.
 - **verification.txt**: start here if review is needed. **unmatched.csv** lists
   voicemail rows with no matching audio. **deleted-records.csv** lists separate
   historical records, not recovered recordings. Empty reports are omitted.
 - **inventory.json** records file provenance, sizes and digest results.
-  **SHA256SUMS.txt** covers the export, WAVs and reports.
+  **SHA256SUMS.txt** covers originals that passed read-back, WAVs and reports.
+  Missing or changed originals are flagged instead of silently re-hashed.
 
 Verification checks SQLite integrity, matches numeric audio filenames to
 rows per store, decodes audio with FFmpeg, checks durations and verifies
 available backup digests. A backup may omit a digest or report a stale
 database size. Some Live Voicemails and cloud- or carrier-only messages may
 not be in the backup. A separate FaceTime message store needs manual review.
-Compare with the phone before deleting anything.
+Two files for the same message count as one message, but both are retained
+and flagged for review. Compare with the phone before deleting anything.
 
 ## Automation
 
@@ -174,6 +177,12 @@ created by this tool; an audit won't replace existing reports. The original
 Python launchers remain available after installing the project.
 
 ## Build and share
+
+CI builds the wheel from the source archive on Windows, macOS and Linux and
+exercises the installed CLI against synthetic encrypted and unencrypted
+backups. To run the same checks locally, install the built wheel in a fresh
+environment, then run `python -I .github/check_export.py`. It never searches
+for a real backup or prompts for a password.
 
 Run `uv build` in a clean checkout. Share the small platform-independent
 `.whl` from `dist/` or the source archive. Dependencies are installed separately

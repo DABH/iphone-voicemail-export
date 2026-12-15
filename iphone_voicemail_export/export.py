@@ -12,10 +12,13 @@ import subprocess
 import sys
 import warnings
 from contextlib import closing
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
+from xml.parsers.expat import ExpatError
 
 from iphone_backup_decrypt import utils
+
+from . import AUDIO_SUFFIXES
 
 
 def plist(folder, name):
@@ -30,7 +33,7 @@ def backup_time(folder):
     date = info.get("Last Backup Date")
     if not isinstance(date, datetime):
         return None
-    return date.replace(tzinfo=timezone.utc).astimezone()
+    return date.replace(tzinfo=UTC).astimezone()
 
 
 def backup_roots():
@@ -188,7 +191,7 @@ def select_files(database):
     for file_id, domain, relative, record in database.execute(query):
         name = (domain + "/" + relative).lower()
         suffix = PurePosixPath(relative).suffix.lower()
-        audio = suffix in {".amr", ".awb", ".caf", ".wav", ".aac", ".m4a", ".mp3", ".aiff", ".opus"}
+        audio = suffix in AUDIO_SUFFIXES
         if "/voicemail/" in name or "/voicemails/" in name or "/vvm/" in name:
             if name.endswith(("com.apple.voicemail.imap.parameters.plist",
                               "com.apple.voicemail.imap.plist", "/vmlanguagefrequencymap")):
@@ -245,7 +248,7 @@ def export(folder, when, destination, metadata, prompt):
     files = []
     sources = {}
     for group, file_id, domain, relative, record in selected:
-        entry = dict(domain=domain, source=relative, group=group)
+        entry = {"domain": domain, "source": relative, "group": group}
         files.append(entry)
         try:
             data, expected, check = read_file(folder, file_id, record, bag)
@@ -269,13 +272,14 @@ def export(folder, when, destination, metadata, prompt):
                 stream.write(data)
             checksum = hashlib.sha256(data).hexdigest()
             if hashlib.sha256(target.read_bytes()).hexdigest() != checksum:
-                raise IOError("File read-back failed")
+                raise OSError("File read-back failed")
             entry.update(path=target.relative_to(destination).as_posix(), size=len(data),
                          expected_size=expected, backup_digest=check, sha256=checksum)
-        except Exception as error:
+        except (OSError, LookupError, ValueError, TypeError, AttributeError, OverflowError, ExpatError,
+                plistlib.InvalidFileException) as error:
             entry["error"] = type(error).__name__
     result = {"backup": when.isoformat(), "files": files}
     with (destination / "inventory.json").open("x", encoding="utf-8") as stream:
         json.dump(result, stream, indent=2)
     problems = sum("error" in item or item["backup_digest"] == "mismatch" for item in files)
-    return dict(selected=len(files), saved=sum("path" in item for item in files), integrity_warnings=problems)
+    return {"selected": len(files), "saved": sum("path" in item for item in files), "integrity_warnings": problems}

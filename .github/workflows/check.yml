@@ -10,11 +10,12 @@ permissions:
 
 jobs:
   install:
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
         os: [windows-latest, macos-latest, ubuntu-latest]
-        python: ["3.11", "3.14"]
+        python: ["3.11", "3.12", "3.14"]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -23,8 +24,17 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: ${{ matrix.python }}
-      - name: Install the package
-        run: python -m pip install .
+      - name: Lint package, entry points and CI
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
+        run: |
+          python -m pip install ruff==0.17.7
+          ruff check iphone_voicemail_export .github/check_export.py export_voicemail.py audit.py
+      - name: Build the wheel from the source distribution and install it
+        shell: bash
+        run: |
+          python -m pip install build
+          python -m build
+          python -m pip install dist/*.whl
       - name: Check installed CLI and dependencies
         working-directory: ${{ runner.temp }}
         run: |
@@ -32,3 +42,5 @@ jobs:
           iphone-voicemail-export --version
           iphone-voicemail-export --help
           python -I -c "import sqlite3; from iphone_voicemail_export.cli import audio_tool; assert hasattr(sqlite3.Connection, 'deserialize'); audio_tool()"
+      - name: Exercise the installed exporter with synthetic backups
+        run: python -I .github/check_export.py

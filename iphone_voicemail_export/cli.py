@@ -104,7 +104,9 @@ def display(result):
         print(f"Primary messages: {result['messages']} ({result['trashed']} in Trash). "
               f"Additional audio: {result['additional']}.")
         print(f"Decoded {result['decoded']}/{result['audio_files']} files including copies. "
-              f"Unmatched rows: {result['unmatched']}. Warnings: {result['warnings']}.")
+              f"Warnings: {result['warnings']}.")
+        print(f"Rows without audio: {result['unmatched']}. "
+              f"Original recordings without a matching row: {result['unmatched_audio']}.")
         print(f"Separate deleted records (metadata only): {result['deleted_records']}.")
         print(f"{'Review needed' if status == 'review' else 'Verified'}: {result['output']}")
         print("See verification.txt. Only the local backup was checked, not the phone or iCloud.")

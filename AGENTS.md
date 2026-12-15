@@ -29,7 +29,8 @@
   `verification.txt`. Exit 1 is failure; 130 is cancellation. Invalid flags
   can return 2 with usage text instead of JSON. Keep partial output intact.
 - Report the folder, primary count, trashed subset, additional candidates,
-  unmatched rows, decode counts and limitations. Secondary stores may be copies.
+  unmatched rows (`unmatched`), original audio without a row (`unmatched_audio`),
+  decode counts and limitations. Secondary stores may be copies.
   Deleted-table records are not recordings. Do not promise completeness beyond
   this backup. Never print callers, transcripts, device IDs or audio; do not
   upload, publish, compress or remove personal files without a specific request.
@@ -42,7 +43,8 @@
   Keep unmatched audio and duplicate sources. Fail visibly on partial results.
 - Validate with synthetic data only. Use `uv build`, run the built wheel's
   `--version` and `--help`, and exercise encrypted and plaintext fixtures
-  when changing extraction. Check overwrite protection and review exit codes.
+  when changing extraction. Run `python -I .github/check_export.py` with the
+  wheel installed to check overwrite protection, decryption and review exit codes.
 - Inspect wheel and source archive contents before sharing. Do not commit
   backups, exports, fixture data, keys, logs, virtual environments or builds.
   Preserve the NCSA license. Never change repository visibility or publish a
